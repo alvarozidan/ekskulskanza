@@ -1,0 +1,66 @@
+<?php
+
+use App\Http\Controllers\Admin\AcademicYearController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExtracurricularController;
+use App\Models\Extracurricular;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/dashboard');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
+
+        Route::resource('academic-years', AcademicYearController::class)->except('show');
+        Route::post('academic-years/{academic_year}/activate', [AcademicYearController::class, 'activate'])
+            ->name('academic-years.activate');
+        Route::post('academic-years/{academic_year}/lock', [AcademicYearController::class, 'lock'])
+            ->name('academic-years.lock');
+        Route::post('academic-years/{academic_year}/unlock', [AcademicYearController::class, 'unlock'])
+            ->name('academic-years.unlock');
+
+        Route::resource('users', UserController::class)->except(['show', 'destroy']);
+    });
+
+    Route::middleware('role:pembina')->prefix('pembina')->name('pembina.')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'pembina'])->name('dashboard');
+    });
+
+    Route::middleware('role:pengurus')->prefix('pengurus')->name('pengurus.')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'pengurus'])->name('dashboard');
+    });
+
+
+    Route::middleware('role:admin,pembina,pengurus')->group(function () {
+        $c = ExtracurricularController::class;
+
+        Route::get('extracurriculars', [$c, 'index'])->name('extracurriculars.index')
+            ->can('viewAny', Extracurricular::class);
+
+        
+        Route::get('extracurriculars/create', [$c, 'create'])->name('extracurriculars.create')
+            ->can('create', Extracurricular::class);
+        Route::post('extracurriculars', [$c, 'store'])->name('extracurriculars.store')
+            ->can('create', Extracurricular::class);
+
+        Route::get('extracurriculars/{extracurricular}', [$c, 'show'])->name('extracurriculars.show')
+            ->can('view', 'extracurricular');
+        Route::get('extracurriculars/{extracurricular}/edit', [$c, 'edit'])->name('extracurriculars.edit')
+            ->can('update', 'extracurricular');
+        Route::put('extracurriculars/{extracurricular}', [$c, 'update'])->name('extracurriculars.update')
+            ->can('update', 'extracurricular');
+        Route::delete('extracurriculars/{extracurricular}', [$c, 'destroy'])->name('extracurriculars.destroy')
+            ->can('delete', 'extracurricular');
+    });
+});
