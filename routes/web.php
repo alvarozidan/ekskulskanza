@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExtracurricularController;
 use App\Models\Extracurricular;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\MembershipController;
 
 Route::redirect('/', '/dashboard');
 
@@ -31,6 +32,17 @@ Route::middleware('auth')->group(function () {
             ->name('academic-years.unlock');
 
         Route::resource('users', UserController::class)->except(['show', 'destroy']);
+        Route::resource('students', \App\Http\Controllers\Admin\StudentController::class)
+            ->except(['show', 'destroy']);
+
+        Route::get('extracurriculars/{extracurricular}/members/create', [MembershipController::class, 'create'])
+            ->name('memberships.create');
+        Route::post('extracurriculars/{extracurricular}/members', [MembershipController::class, 'store'])
+            ->name('memberships.store');
+        Route::post('memberships/{membership}/leave', [MembershipController::class, 'leave'])
+            ->name('memberships.leave');
+        Route::post('memberships/{membership}/reactivate', [MembershipController::class, 'reactivate'])
+            ->name('memberships.reactivate');
     });
 
     Route::middleware('role:pembina')->prefix('pembina')->name('pembina.')->group(function () {
@@ -48,7 +60,7 @@ Route::middleware('auth')->group(function () {
         Route::get('extracurriculars', [$c, 'index'])->name('extracurriculars.index')
             ->can('viewAny', Extracurricular::class);
 
-        
+
         Route::get('extracurriculars/create', [$c, 'create'])->name('extracurriculars.create')
             ->can('create', Extracurricular::class);
         Route::post('extracurriculars', [$c, 'store'])->name('extracurriculars.store')

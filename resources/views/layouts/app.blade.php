@@ -25,7 +25,7 @@
                 </x-nav-link>
 
               <x-nav-link :href="route('extracurriculars.index')"
-                        :acative="request()->routeIs('extracurriculars.*')">
+                        :active="request()->routeIs('extracurriculars.*')">
                 {{ auth()->user()->isAdmin() ? 'Ekstrakurikuler' : 'Ekstrakurikuler Saya' }}
                  </x-nav-link>
 
@@ -35,8 +35,8 @@
                     <x-nav-link :href="route('admin.academic-years.index')" :active="request()->routeIs('admin.academic-years.*')">
                         Tahun Ajaran
                     </x-nav-link>
-                    <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
-                        Pengguna
+                    <x-nav-link :href="route('admin.students.index')" :active="request()->routeIs('admin.students.*')">
+                        Siswa
                     </x-nav-link>
                 @endif
             </nav>

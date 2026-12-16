@@ -33,3 +33,11 @@ if (roleSelect && ekskulField) {
     roleSelect.addEventListener('change', sinkronkan);
     sinkronkan();
 }
+// Checkbox "pilih semua": <input type="checkbox" data-check-all="nama_field[]">
+document.querySelectorAll('[data-check-all]').forEach((master) => {
+    master.addEventListener('change', () => {
+        document
+            .querySelectorAll(`input[name="${master.dataset.checkAll}"]`)
+            .forEach((kotak) => (kotak.checked = master.checked));
+    });
+});

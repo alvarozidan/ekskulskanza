@@ -54,5 +54,7 @@ return [
         'deskripsi' => 'Deskripsi',
         'status' => 'Status kehadiran',
         'catatan' => 'Catatan',
+        'periode_id' => 'Periode',
+        'student_ids' => 'Siswa',
     ],
 ];

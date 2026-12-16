@@ -14,6 +14,7 @@ class ExtracurricularMembership extends Model
         'academic_year_id',
         'extracurricular_id',
         'student_id',
+        'nilai_angka',
         'predikat',
         'deskripsi',
         'status_keanggotaan',
@@ -24,6 +25,7 @@ class ExtracurricularMembership extends Model
         return [
             'predikat' => Predikat::class,
             'status_keanggotaan' => StatusKeanggotaan::class,
+            'nilai_angka' => 'decimal:2',
         ];
     }
 
