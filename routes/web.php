@@ -8,6 +8,9 @@ use App\Http\Controllers\ExtracurricularController;
 use App\Models\Extracurricular;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\MembershipController;
+use App\Http\Controllers\EkskulSessionController;
+use App\Models\EkskulSession;
+use App\Http\Controllers\AttendanceController;
 
 Route::redirect('/', '/dashboard');
 
@@ -60,6 +63,11 @@ Route::middleware('auth')->group(function () {
         Route::get('extracurriculars', [$c, 'index'])->name('extracurriculars.index')
             ->can('viewAny', Extracurricular::class);
 
+        Route::get('sessions/{ekskulSession}/attendance', [AttendanceController::class, 'edit'])
+            ->name('attendance.edit')->can('kelolaAbsensi', 'ekskulSession');
+        Route::put('sessions/{ekskulSession}/attendance', [AttendanceController::class, 'update'])
+            ->name('attendance.update')->can('kelolaAbsensi', 'ekskulSession');
+
 
         Route::get('extracurriculars/create', [$c, 'create'])->name('extracurriculars.create')
             ->can('create', Extracurricular::class);
@@ -74,5 +82,22 @@ Route::middleware('auth')->group(function () {
             ->can('update', 'extracurricular');
         Route::delete('extracurriculars/{extracurricular}', [$c, 'destroy'])->name('extracurriculars.destroy')
             ->can('delete', 'extracurricular');
+
+        $s = EkskulSessionController::class;
+
+        Route::get('extracurriculars/{extracurricular}/sessions', [$s, 'index'])->name('sessions.index')
+            ->can('viewAny', [EkskulSession::class, 'extracurricular']);
+
+        Route::get('extracurriculars/{extracurricular}/sessions/create', [$s, 'create'])->name('sessions.create')
+            ->can('create', [EkskulSession::class, 'extracurricular']);
+        Route::post('extracurriculars/{extracurricular}/sessions', [$s, 'store'])->name('sessions.store')
+            ->can('create', [EkskulSession::class, 'extracurricular']);
+
+        Route::get('sessions/{ekskulSession}/edit', [$s, 'edit'])->name('sessions.edit')
+            ->can('update', 'ekskulSession');
+        Route::put('sessions/{ekskulSession}', [$s, 'update'])->name('sessions.update')
+            ->can('update', 'ekskulSession');
+        Route::delete('sessions/{ekskulSession}', [$s, 'destroy'])->name('sessions.destroy')
+            ->can('delete', 'ekskulSession');
     });
 });

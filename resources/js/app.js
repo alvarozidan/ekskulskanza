@@ -41,3 +41,13 @@ document.querySelectorAll('[data-check-all]').forEach((master) => {
             .forEach((kotak) => (kotak.checked = master.checked));
     });
 });
+
+// Tombol "Semua hadir": <button data-set-all="H"> mencentang radio bernilai H di form yang sama.
+document.querySelectorAll('[data-set-all]').forEach((tombol) => {
+    tombol.addEventListener('click', () => {
+        tombol
+            .closest('form')
+            .querySelectorAll(`input[type="radio"][value="${tombol.dataset.setAll}"]`)
+            .forEach((radio) => (radio.checked = true));
+    });
+});

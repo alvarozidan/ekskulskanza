@@ -8,6 +8,8 @@
     @endphp
     <x-page-header :title="$ekskul->nama_ekskul" :subtitle="'Kode: ' . $ekskul->kode_ekskul">
         <x-button :href="route('extracurriculars.index')" variant="secondary">Kembali</x-button>
+        
+        <x-button :href="route('sessions.index', $ekskul)" variant="secondary">Pertemuan</x-button>
         @can('update', $ekskul)
             <x-button :href="route('extracurriculars.edit', $ekskul)" variant="secondary">Edit</x-button>
         @endcan

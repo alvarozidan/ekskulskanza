@@ -19,7 +19,7 @@ class EkskulSession extends Model
 
     protected function casts(): array
     {
-        return ['tanggal' => 'date'];
+        return ['tanggal' => 'date:Y-m-d'];
     }
 
     public function academicYear(): BelongsTo
