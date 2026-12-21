@@ -2,41 +2,45 @@
 
 namespace App\Policies;
 
-use App\Models\EkskulSession;
 use App\Models\Extracurricular;
 use App\Models\User;
 
-class EkskulSessionPolicy
+class ExtracurricularPolicy
 {
-    /**
-     * Semua pengecekan "milik ekskul mana" diteruskan ke ExtracurricularPolicy::view,
-     * jadi aturan akses ekskul hanya ditulis di satu tempat (admin lolos lewat before()).
-     */
-    public function viewAny(User $user, Extracurricular $ekskul): bool
+    /** Admin lolos semua pengecekan. Role lain lanjut ke method di bawah. */
+    public function before(User $user, string $ability): ?bool
     {
-        return $user->can('view', $ekskul);
+        return $user->isAdmin() ? true : null;
     }
 
-    /** Admin, pembina, dan pengurus ekskul tersebut boleh membuat pertemuan. */
-    public function create(User $user, Extracurricular $ekskul): bool
+    /** Boleh membuka halaman daftar; isi daftarnya difilter lewat scope visibleTo(). */
+    public function viewAny(User $user): bool
     {
-        return $user->can('view', $ekskul);
+        return true;
     }
 
-    public function view(User $user, EkskulSession $sesi): bool
+    public function view(User $user, Extracurricular $ekskul): bool
     {
-        return $user->can('view', $sesi->extracurricular);
+        return match (true) {
+            $user->isPembina() => (int) $ekskul->pembina_id === (int) $user->id,
+            $user->isPengurus() => (int) $user->extracurricular_id === (int) $ekskul->id,
+            default => false,
+        };
     }
 
-    /** Mengubah/menghapus: admin atau pembina ekskul tersebut. Pengurus tidak boleh. */
-    public function update(User $user, EkskulSession $sesi): bool
+    // Mengelola master data ekskul hanya hak admin (ditangani before()).
+    public function create(User $user): bool
     {
-        return $user->isAdmin()
-            || ($user->isPembina() && $user->can('view', $sesi->extracurricular));
+        return false;
     }
 
-    public function delete(User $user, EkskulSession $sesi): bool
+    public function update(User $user, Extracurricular $ekskul): bool
     {
-        return $this->update($user, $sesi);
+        return false;
+    }
+
+    public function delete(User $user, Extracurricular $ekskul): bool
+    {
+        return false;
     }
 }

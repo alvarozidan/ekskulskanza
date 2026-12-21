@@ -23,9 +23,9 @@ class ExtracurricularMembership extends Model
     protected function casts(): array
     {
         return [
+            'nilai_angka' => 'decimal:2',
             'predikat' => Predikat::class,
             'status_keanggotaan' => StatusKeanggotaan::class,
-            'nilai_angka' => 'decimal:2',
         ];
     }
 
