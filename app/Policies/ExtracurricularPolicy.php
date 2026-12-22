@@ -43,4 +43,10 @@ class ExtracurricularPolicy
     {
         return false;
     }
+
+    /** Input/ubah nilai akhir: hanya pembina ekskul tersebut (dan admin). Pengurus TIDAK boleh. */
+    public function kelolaNilai(User $user, Extracurricular $ekskul): bool
+    {
+        return $user->isPembina() && $this->view($user, $ekskul);
+    }
 }

@@ -56,5 +56,7 @@ return [
         'catatan' => 'Catatan',
         'periode_id' => 'Periode',
         'student_ids' => 'Siswa',
+        'date_format' => ':attribute tidak sesuai format :format.',
+        'distinct' => ':attribute memiliki nilai yang duplikat.',
     ],
 ];

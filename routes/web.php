@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\MembershipController;
 use App\Http\Controllers\EkskulSessionController;
 use App\Models\EkskulSession;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\GradeController;
 
 Route::redirect('/', '/dashboard');
 
@@ -99,5 +100,10 @@ Route::middleware('auth')->group(function () {
             ->can('update', 'ekskulSession');
         Route::delete('sessions/{ekskulSession}', [$s, 'destroy'])->name('sessions.destroy')
             ->can('delete', 'ekskulSession');
+
+        Route::get('extracurriculars/{extracurricular}/grades', [GradeController::class, 'edit'])
+            ->name('grades.edit')->can('kelolaNilai', 'extracurricular');
+        Route::put('extracurriculars/{extracurricular}/grades', [GradeController::class, 'update'])
+            ->name('grades.update')->can('kelolaNilai', 'extracurricular');
     });
 });

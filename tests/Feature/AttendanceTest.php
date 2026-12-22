@@ -179,15 +179,4 @@ class AttendanceTest extends TestCase
             ->assertDontSee('Dinda');
     }
 
-    public function test_debug_akses(): void
-    {
-        dump(
-            'class policy ada: ' . var_export(class_exists(\App\Policies\EkskulSessionPolicy::class), true),
-            'method kelolaAbsensi ada: ' . var_export(method_exists(\App\Policies\EkskulSessionPolicy::class, 'kelolaAbsensi'), true),
-            'pembina boleh view ekskul: ' . var_export($this->pembina->can('view', $this->sesi->extracurricular), true),
-            'pembina boleh kelolaAbsensi: ' . var_export($this->pembina->can('kelolaAbsensi', $this->sesi), true),
-        );
-
-        $this->assertTrue(true);
-    }
 }
