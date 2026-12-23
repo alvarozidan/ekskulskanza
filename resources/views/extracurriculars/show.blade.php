@@ -13,6 +13,9 @@
         @can('kelolaNilai', $ekskul)
             <x-button :href="route('grades.edit', $ekskul)" variant="secondary">Nilai</x-button>
         @endcan
+        @can('unduhLaporan', $ekskul)
+            <x-button :href="route('reports.index', $ekskul)" variant="secondary">Laporan</x-button>
+        @endcan
         @can('update', $ekskul)
             <x-button :href="route('extracurriculars.edit', $ekskul)" variant="secondary">Edit</x-button>
         @endcan

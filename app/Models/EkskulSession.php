@@ -41,4 +41,9 @@ class EkskulSession extends Model
     {
         return $this->hasMany(EkskulAttendance::class, 'session_id');
     }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(EkskulSessionPhoto::class, 'session_id');
+    }
 }

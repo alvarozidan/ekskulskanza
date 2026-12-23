@@ -3,15 +3,17 @@
 @section('title', 'Siswa')
 
 @section('content')
-    <x-page-header title="Siswa"
-                   :subtitle="'Kelas ditampilkan untuk periode '.($periode?->label() ?? '(belum ada periode aktif)').'. Siswa tidak dihapus, cukup ubah statusnya.'">
+    <x-page-header title="Siswa" :subtitle="'Kelas ditampilkan untuk periode ' .
+        ($periode?->label() ?? '(belum ada periode aktif)') .
+        '. Siswa tidak dihapus, cukup ubah statusnya.'">
+        <x-button :href="route('admin.students.import.form')" variant="secondary">Import Excel</x-button>
         <x-button :href="route('admin.students.create')">Tambah siswa</x-button>
     </x-page-header>
 
     <form method="GET" action="{{ route('admin.students.index') }}"
-          class="mb-4 grid gap-3 rounded-xl bg-white p-4 ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-5">
+        class="mb-4 grid gap-3 rounded-xl bg-white p-4 ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-5">
         <input type="text" name="q" value="{{ $kataKunci }}" placeholder="Cari NISN atau nama"
-               class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-950 focus:outline-none focus:ring-1 focus:ring-blue-950 lg:col-span-2">
+            class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-950 focus:outline-none focus:ring-1 focus:ring-blue-950 lg:col-span-2">
 
         <select name="kelas" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
             <option value="">Semua kelas</option>

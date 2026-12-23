@@ -10,14 +10,13 @@ use DomainException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class EkskulSessionService
 {
     private const KOLOM = ['tanggal', 'sesi_ke', 'materi_kegiatan'];
 
-    public function __construct(private AuditLogService $audit)
-    {
-    }
+    public function __construct(private AuditLogService $audit) {}
 
     public function create(Extracurricular $ekskul, array $data, User $actor): EkskulSession
     {
@@ -76,14 +75,14 @@ class EkskulSessionService
 
     public function delete(EkskulSession $sesi): void
     {
-        DB::transaction(function () use ($sesi) {
+        $paths = DB::transaction(function () use ($sesi) {
             $s = EkskulSession::lockForUpdate()->findOrFail($sesi->getKey());
             $this->pastikanTidakTerkunci(AcademicYear::lockForUpdate()->findOrFail($s->academic_year_id));
 
             if ($s->attendances()->exists()) {
                 throw new DomainException(
                     'Pertemuan ini sudah memiliki data absensi sehingga tidak dapat dihapus. '
-                    .'Data historis dijaga untuk kebutuhan laporan.'
+                        . 'Data historis dijaga untuk kebutuhan laporan.'
                 );
             }
 
@@ -95,15 +94,20 @@ class EkskulSessionService
                 'academic_year_id' => $s->academic_year_id,
             ], null);
 
+            $paths = $s->photos()->pluck('path')->all();
             $s->delete();
+
+            return $paths;
         });
+
+        Storage::disk('local')->delete($paths);
     }
 
     private function pastikanTidakTerkunci(AcademicYear $periode): void
     {
         if ($periode->is_locked) {
             throw new DomainException(
-                'Periode '.$periode->label().' terkunci, pertemuan tidak dapat diubah. Buka kunci terlebih dahulu.'
+                'Periode ' . $periode->label() . ' terkunci, pertemuan tidak dapat diubah. Buka kunci terlebih dahulu.'
             );
         }
     }

@@ -12,6 +12,10 @@ use App\Http\Controllers\EkskulSessionController;
 use App\Models\EkskulSession;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\GradeController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\Admin\StudentImportController;
+use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\SessionPhotoController;
 
 Route::redirect('/', '/dashboard');
 
@@ -36,6 +40,10 @@ Route::middleware('auth')->group(function () {
             ->name('academic-years.unlock');
 
         Route::resource('users', UserController::class)->except(['show', 'destroy']);
+        Route::get('students/import', [StudentImportController::class, 'form'])->name('students.import.form');
+        Route::get('students/import/template', [StudentImportController::class, 'template'])->name('students.import.template');
+        Route::post('students/import/preview', [StudentImportController::class, 'preview'])->name('students.import.preview');
+        Route::post('students/import', [StudentImportController::class, 'store'])->name('students.import.store');
         Route::resource('students', \App\Http\Controllers\Admin\StudentController::class)
             ->except(['show', 'destroy']);
 
@@ -105,5 +113,25 @@ Route::middleware('auth')->group(function () {
             ->name('grades.edit')->can('kelolaNilai', 'extracurricular');
         Route::put('extracurriculars/{extracurricular}/grades', [GradeController::class, 'update'])
             ->name('grades.update')->can('kelolaNilai', 'extracurricular');
+
+        Route::get('extracurriculars/{extracurricular}/reports', [ReportController::class, 'index'])
+            ->name('reports.index')->can('unduhLaporan', 'extracurricular');
+        Route::get('extracurriculars/{extracurricular}/reports/download', [ReportController::class, 'download'])
+            ->name('reports.download')->can('unduhLaporan', 'extracurricular');
+
+        Route::get('password', [PasswordController::class, 'edit'])->name('password.edit');
+        Route::put('password', [PasswordController::class, 'update'])
+            ->middleware('throttle:6,1')->name('password.update');
+
+        $f = SessionPhotoController::class;
+
+        Route::get('sessions/{ekskulSession}/photos', [$f, 'index'])->name('photos.index')
+            ->can('kelolaAbsensi', 'ekskulSession');
+        Route::post('sessions/{ekskulSession}/photos', [$f, 'store'])->name('photos.store')
+            ->can('kelolaAbsensi', 'ekskulSession');
+        Route::get('sessions/{ekskulSession}/photos/{photo}', [$f, 'show'])->name('photos.show')
+            ->can('kelolaAbsensi', 'ekskulSession');
+        Route::delete('sessions/{ekskulSession}/photos/{photo}', [$f, 'destroy'])->name('photos.destroy')
+            ->can('update', 'ekskulSession');
     });
 });

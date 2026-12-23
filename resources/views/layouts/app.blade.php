@@ -39,7 +39,13 @@
                     <x-nav-link :href="route('admin.students.index')" :active="request()->routeIs('admin.students.*')">
                         Siswa
                     </x-nav-link>
+                    <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
+                        Pengguna
+                    </x-nav-link>
                 @endif
+                <x-nav-link :href="route('password.edit')" :active="request()->routeIs('password.*')">
+                    Ganti Password
+                </x-nav-link>
             </nav>
         </aside>
 

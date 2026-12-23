@@ -36,12 +36,32 @@ class DashboardController extends Controller
 
     private function tampilkan(User $user, string $judul): View
     {
-        return view('dashboard.placeholder', [
-            'judul' => $judul,
-            // visibleTo() memastikan tiap role hanya melihat ekskul miliknya.
-            'ekskulSaya' => Extracurricular::visibleTo($user)
-                ->orderBy('nama_ekskul')
-                ->get(),
-        ]);
+        $periode = \App\Models\AcademicYear::active()->first();
+
+        $ekskulSaya = Extracurricular::visibleTo($user)
+            ->withCount([
+                'memberships as anggota_count' => fn($q) => $q
+                    ->where('academic_year_id', $periode?->id)
+                    ->where('status_keanggotaan', 'aktif'),
+                'ekskulSessions as pertemuan_count' => fn($q) => $q
+                    ->where('academic_year_id', $periode?->id),
+            ])
+            ->withMax(
+                ['ekskulSessions as pertemuan_terakhir' => fn($q) => $q->where('academic_year_id', $periode?->id)],
+                'tanggal'
+            )
+            ->orderBy('nama_ekskul')
+            ->get();
+
+        $ringkasan = $user->isAdmin()
+            ? [
+                'Siswa aktif' => \App\Models\Student::aktif()->count(),
+                'Ekstrakurikuler' => $ekskulSaya->count(),
+                'Keanggotaan aktif' => $ekskulSaya->sum('anggota_count'),
+                'Pertemuan' => $ekskulSaya->sum('pertemuan_count'),
+            ]
+            : [];
+
+        return view('dashboard.index', compact('judul', 'ekskulSaya', 'ringkasan', 'periode'));
     }
 }

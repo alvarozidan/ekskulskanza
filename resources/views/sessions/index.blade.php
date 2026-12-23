@@ -63,6 +63,7 @@
                                 <div class="flex justify-end gap-1.5">
                                     @can('kelolaAbsensi', $sesi)
                                         <x-button :href="route('attendance.edit', $sesi)" size="sm">Absensi</x-button>
+                                        <x-button :href="route('photos.index', $sesi)" variant="secondary" size="sm">Foto</x-button>
                                     @endcan
                                     @if (!$periode->is_locked)
                                         @can('update', $sesi)
