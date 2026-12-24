@@ -7,6 +7,8 @@ use App\Models\AcademicYear;
 use App\Models\EkskulSession;
 use App\Models\Extracurricular;
 use App\Services\EkskulSessionService;
+use App\Services\AttendanceService;
+use App\Enums\StatusKehadiran;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,7 +16,10 @@ use Illuminate\View\View;
 
 class EkskulSessionController extends Controller
 {
-    public function __construct(private EkskulSessionService $service)
+    public function __construct(
+        private EkskulSessionService $service,
+        private AttendanceService $attendanceService,
+    )
     {
     }
 
@@ -43,6 +48,32 @@ class EkskulSessionController extends Controller
             'daftarPeriode' => $daftarPeriode,
             'periode' => $periode,
             'sessions' => $sessions,
+        ]);
+    }
+
+    /** Detail jurnal untuk pembina dan pengurus (read-only pada halaman ini). */
+    public function show(EkskulSession $ekskulSession): View
+    {
+        $ekskulSession->load([
+            'extracurricular',
+            'academicYear',
+            'creator:id,nama',
+            'photos',
+            'attendances.membership.student.classHistories' => fn ($q) => $q
+                ->where('academic_year_id', $ekskulSession->academic_year_id),
+        ]);
+
+        $anggota = $this->attendanceService->daftarAnggota($ekskulSession);
+        $absensi = $ekskulSession->attendances->keyBy('membership_id');
+        $rekap = collect(StatusKehadiran::cases())->mapWithKeys(fn ($status) => [
+            $status->value => $ekskulSession->attendances->where('status', $status)->count(),
+        ]);
+
+        return view('sessions.show', [
+            'sesi' => $ekskulSession,
+            'anggota' => $anggota,
+            'absensi' => $absensi,
+            'rekap' => $rekap,
         ]);
     }
 

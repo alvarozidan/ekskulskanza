@@ -26,9 +26,14 @@
                 <x-nav-link :href="route('dashboard')" :active="request()->routeIs('*.dashboard')" icon="dashboard">
                     Dashboard
                 </x-nav-link>
-                <x-nav-link :href="route('extracurriculars.index')"
-                    :active="request()->routeIs('extracurriculars.*', 'sessions.*', 'attendance.*', 'photos.*', 'grades.*', 'reports.*')"
-                    icon="ekskul">
+                <x-nav-link :href="route('extracurriculars.index')" :active="request()->routeIs(
+                    'extracurriculars.*',
+                    'sessions.*',
+                    'attendance.*',
+                    'photos.*',
+                    'grades.*',
+                    'reports.*',
+                )" icon="ekskul">
                     {{ auth()->user()->isAdmin() ? 'Ekstrakurikuler' : 'Ekskul saya' }}
                 </x-nav-link>
 
@@ -71,22 +76,27 @@
                     @if (request()->routeIs('*.dashboard'))
                         <h1 class="text-lg font-bold text-navy">@yield('title')</h1>
                     @endif
-                    <div class="text-xs text-slate-500">Periode aktif: {{ $periodeAktif?->label() ?? 'belum ada' }}</div>
+                    <div class="text-xs text-slate-500">Periode aktif: {{ $periodeAktif?->label() ?? 'belum ada' }}
+                    </div>
                 </div>
 
-                @if (auth()->user()->isAdmin())
-                    <form method="GET" action="{{ route('admin.students.index') }}" class="order-last w-full md:order-none md:w-72">
-                        <input type="search" name="q" placeholder="Cari nama atau NISN siswa" aria-label="Cari siswa"
-                            class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-royal focus:outline-none focus:ring-1 focus:ring-royal">
-                    </form>
-                @endif
+                <form method="GET" action="{{ route('students.search') }}" data-saran-siswa role="search"
+                    class="relative order-last w-full md:order-none md:w-72">
+                    <input type="search" name="q" placeholder="Cari nama atau NISN siswa" aria-label="Cari siswa"
+                        minlength="2" autocomplete="off"
+                        class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-royal focus:outline-none focus:ring-1 focus:ring-royal">
+                    <div id="saran-siswa" role="listbox" aria-label="Hasil pencarian siswa" hidden
+                        class="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 text-sm shadow-lg">
+                    </div>
+                </form>
 
                 <div class="flex items-center gap-2">
                     <div class="hidden text-right sm:block">
                         <div class="text-sm font-semibold">{{ auth()->user()->nama }}</div>
                         <div class="text-xs text-slate-500">{{ auth()->user()->role->label() }}</div>
                     </div>
-                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-sm font-bold text-gold">
+                    <span
+                        class="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-sm font-bold text-gold">
                         {{ mb_strtoupper(mb_substr(auth()->user()->nama, 0, 1)) }}
                     </span>
                 </div>
@@ -94,7 +104,8 @@
 
             <main class="flex-1">
                 @if (session('success'))
-                    <div class="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                    <div
+                        class="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                         {{ session('success') }}
                     </div>
                 @endif

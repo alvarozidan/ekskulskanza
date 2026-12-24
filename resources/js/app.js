@@ -42,12 +42,11 @@ if (roleSelect && ekskulField) {
     sinkronkan();
 }
 // Checkbox "pilih semua": <input type="checkbox" data-check-all="nama_field[]">
-document.querySelectorAll('[data-check-all]').forEach((master) => {
-    master.addEventListener('change', () => {
-        document
-            .querySelectorAll(`input[name="${master.dataset.checkAll}"]`)
-            .forEach((kotak) => (kotak.checked = master.checked));
-    });
+document.addEventListener('change', (event) => {
+    const nama = event.target.dataset?.checkAll;
+    if (!nama) return;
+    document.querySelectorAll(`input[name="${nama}"]`)
+        .forEach((kotak) => (kotak.checked = event.target.checked));
 });
 
 // Tombol "Semua hadir": <button data-set-all="H"> mencentang radio bernilai H di form yang sama.
@@ -92,5 +91,83 @@ if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
             if (p < 1) requestAnimationFrame(langkah);
         };
         requestAnimationFrame(langkah);
+    });
+}
+
+// ---- Pencarian langsung ----
+function saatMengetik(form, tampilkan) {
+    let timer, pengendali;
+
+    form.addEventListener('input', () => {
+        clearTimeout(timer);
+        pengendali?.abort(); // batalkan pencarian lama
+
+        timer = setTimeout(async () => {
+            pengendali = new AbortController();
+            const url = new URL(form.action);
+            url.search = new URLSearchParams(new FormData(form)).toString();
+
+            try {
+                const res = await fetch(url, { signal: pengendali.signal });
+                const html = await res.text();
+                tampilkan(new DOMParser().parseFromString(html, 'text/html'), url);
+            } catch (error) {
+                if (error.name !== 'AbortError') console.error(error);
+            }
+        }, 300);
+    });
+}
+
+// Halaman daftar: ganti isi #hasil
+document.querySelectorAll('form[data-live-search]').forEach((form) => {
+    saatMengetik(form, (doc, url) => {
+        const lama = document.getElementById('hasil');
+        const baru = doc.getElementById('hasil');
+        if (!lama || !baru) return;
+
+        const dicentang = new Set([...lama.querySelectorAll('[name="student_ids[]"]:checked')].map((k) => k.value));
+        lama.replaceWith(baru);
+        baru.querySelectorAll('[name="student_ids[]"]').forEach((k) => (k.checked = dicentang.has(k.value)));
+        history.replaceState(null, '', url);
+    });
+});
+
+// Kotak cari siswa di topbar: tampilkan daftar saran
+const formSaran = document.querySelector('form[data-saran-siswa]');
+if (formSaran) {
+    const input = formSaran.querySelector('input[name="q"]');
+    const panel = document.getElementById('saran-siswa');
+
+    input.addEventListener('input', () => {
+        if (!input.value.trim()) panel.hidden = true;
+    });
+
+    // Form topbar hanya memakai autocomplete; Enter membuka hasil pertama.
+    formSaran.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const hasilPertama = panel.querySelector('a');
+        if (hasilPertama) window.location.assign(hasilPertama.href);
+    });
+
+    saatMengetik(formSaran, (doc) => {
+        if (!input.value.trim()) return;
+
+        const daftar = [...doc.querySelectorAll('[data-saran]')].map((baris) => {
+            const link = document.createElement('a');
+            link.href = baris.dataset.url;
+            link.textContent = baris.dataset.saran;
+            link.className = 'block px-3 py-2 hover:bg-canvas';
+            return link;
+        });
+
+        panel.replaceChildren(...(daftar.length ? daftar : ['Siswa tidak ditemukan.']));
+        panel.hidden = false;
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!formSaran.contains(event.target)) panel.hidden = true;
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') panel.hidden = true;
     });
 }

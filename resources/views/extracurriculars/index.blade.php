@@ -11,14 +11,14 @@
     </x-page-header>
 
     <form method="GET" action="{{ route('extracurriculars.index') }}"
-          class="mb-4 flex flex-wrap gap-2 rounded-xl bg-white p-4 ring-1 ring-slate-200">
+          class="mb-4 flex flex-wrap gap-2 rounded-xl bg-white p-4 ring-1 ring-slate-200" data-live-search>
         <input type="text" name="q" value="{{ $kataKunci }}" placeholder="Cari kode atau nama ekskul"
                class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-950 focus:outline-none focus:ring-1 focus:ring-blue-950">
         <x-button type="submit">Cari</x-button>
         <x-button :href="route('extracurriculars.index')" variant="secondary">Reset</x-button>
     </form>
 
-    <div class="overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
+    <div id="hasil" class="overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">

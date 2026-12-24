@@ -16,6 +16,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Admin\StudentImportController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\SessionPhotoController;
+use App\Http\Controllers\StudentSearchController;
 
 Route::redirect('/', '/dashboard');
 
@@ -27,6 +28,12 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Pencarian siswa mengikuti cakupan akses setiap role.
+    Route::middleware('role:admin,pembina,pengurus')->get('/student-search', [StudentSearchController::class, 'index'])
+        ->name('students.search');
+    Route::middleware('role:pembina,pengurus')->get('/students/{student}', [StudentSearchController::class, 'show'])
+        ->name('students.show');
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
@@ -96,7 +103,10 @@ Route::middleware('auth')->group(function () {
 
         Route::get('extracurriculars/{extracurricular}/sessions', [$s, 'index'])->name('sessions.index')
             ->can('viewAny', [EkskulSession::class, 'extracurricular']);
-
+        // Detail jurnal kegiatan (read-only)
+        Route::get('sessions/{ekskulSession}', [$s, 'show'])
+            ->name('sessions.show')
+            ->can('view', 'ekskulSession');
         Route::get('extracurriculars/{extracurricular}/sessions/create', [$s, 'create'])->name('sessions.create')
             ->can('create', [EkskulSession::class, 'extracurricular']);
         Route::post('extracurriculars/{extracurricular}/sessions', [$s, 'store'])->name('sessions.store')
@@ -123,15 +133,27 @@ Route::middleware('auth')->group(function () {
         Route::put('password', [PasswordController::class, 'update'])
             ->middleware('throttle:6,1')->name('password.update');
 
+
         $f = SessionPhotoController::class;
 
-        Route::get('sessions/{ekskulSession}/photos', [$f, 'index'])->name('photos.index')
+        // Melihat daftar foto: semua role yang berhak melihat jurnal
+        Route::get('sessions/{ekskulSession}/photos', [$f, 'index'])
+            ->name('photos.index')
+            ->can('view', 'ekskulSession');
+
+        // Mengunggah foto: admin dan pengurus
+        Route::post('sessions/{ekskulSession}/photos', [$f, 'store'])
+            ->name('photos.store')
             ->can('kelolaAbsensi', 'ekskulSession');
-        Route::post('sessions/{ekskulSession}/photos', [$f, 'store'])->name('photos.store')
-            ->can('kelolaAbsensi', 'ekskulSession');
-        Route::get('sessions/{ekskulSession}/photos/{photo}', [$f, 'show'])->name('photos.show')
-            ->can('kelolaAbsensi', 'ekskulSession');
-        Route::delete('sessions/{ekskulSession}/photos/{photo}', [$f, 'destroy'])->name('photos.destroy')
+
+        // Melihat foto: semua role yang berhak melihat jurnal
+        Route::get('sessions/{ekskulSession}/photos/{photo}', [$f, 'show'])
+            ->name('photos.show')
+            ->can('view', 'ekskulSession');
+
+        // Menghapus foto: admin dan pengurus
+        Route::delete('sessions/{ekskulSession}/photos/{photo}', [$f, 'destroy'])
+            ->name('photos.destroy')
             ->can('update', 'ekskulSession');
     });
 });

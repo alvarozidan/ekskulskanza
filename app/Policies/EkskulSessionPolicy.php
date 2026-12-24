@@ -8,40 +8,41 @@ use App\Models\User;
 
 class EkskulSessionPolicy
 {
-    /**
-     * Semua pengecekan "milik ekskul mana" diteruskan ke ExtracurricularPolicy::view,
-     * jadi aturan akses ekskul hanya ditulis di satu tempat (admin lolos lewat before()).
-     */
     public function viewAny(User $user, Extracurricular $ekskul): bool
     {
         return $user->can('view', $ekskul);
     }
 
-    /** Admin, pembina, dan pengurus ekskul tersebut boleh membuat pertemuan. */
+    // Hanya admin dan pengurus yang boleh membuat pertemuan.
     public function create(User $user, Extracurricular $ekskul): bool
     {
-        return $user->can('view', $ekskul);
+        return $user->isAdmin()
+            || ($user->isPengurus() && $user->can('view', $ekskul));
     }
 
+    // Semua role yang memiliki akses ekskul boleh melihat jurnal.
     public function view(User $user, EkskulSession $sesi): bool
     {
         return $user->can('view', $sesi->extracurricular);
     }
 
-    /** Mengubah/menghapus: admin atau pembina ekskul tersebut. Pengurus tidak boleh. */
+    // Admin dan pengurus boleh mengedit pertemuan.
     public function update(User $user, EkskulSession $sesi): bool
     {
         return $user->isAdmin()
-            || ($user->isPembina() && $user->can('view', $sesi->extracurricular));
+            || ($user->isPengurus() && $user->can('view', $sesi->extracurricular));
     }
 
+    // Hanya admin yang boleh menghapus pertemuan.
     public function delete(User $user, EkskulSession $sesi): bool
     {
-        return $this->update($user, $sesi);
+        return $user->isAdmin();
     }
 
+    // Hanya admin dan pengurus yang boleh mengelola absensi.
     public function kelolaAbsensi(User $user, EkskulSession $sesi): bool
     {
-        return $user->can('view', $sesi->extracurricular);
+        return $user->isAdmin()
+            || ($user->isPengurus() && $user->can('view', $sesi->extracurricular));
     }
 }

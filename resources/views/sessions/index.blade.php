@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Pertemuan ' . $ekskul->nama_ekskul)
+@section('title', (auth()->user()->isPembina() ? 'Jurnal Kegiatan ' : 'Pertemuan ') . $ekskul->nama_ekskul)
 
 @section('content')
-    <x-page-header title="Pertemuan" :subtitle="$ekskul->nama_ekskul . ' · ' . ($periode?->label() ?? '(belum ada periode)')">
+    <x-page-header :title="auth()->user()->isPembina() ? 'Jurnal Kegiatan' : 'Pertemuan'" :subtitle="$ekskul->nama_ekskul . ' · ' . ($periode?->label() ?? '(belum ada periode)')">
         <x-button :href="route('extracurriculars.show', $ekskul)" variant="secondary">Kembali</x-button>
         @can('create', [\App\Models\EkskulSession::class, $ekskul])
             <x-button :href="route('sessions.create', $ekskul)">Tambah pertemuan</x-button>
@@ -13,7 +13,7 @@
     <div class="overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
             <div class="flex items-center gap-2">
-                <h2 class="text-sm font-semibold text-blue-950">Riwayat pertemuan</h2>
+                <h2 class="text-sm font-semibold text-blue-950">{{ auth()->user()->isPembina() ? 'Riwayat jurnal kegiatan' : 'Riwayat pertemuan' }}</h2>
                 @if ($periode?->is_locked)
                     <x-badge variant="warning">Periode terkunci</x-badge>
                 @endif
@@ -61,8 +61,9 @@
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex justify-end gap-1.5">
+                                    <x-button :href="route('sessions.show', $sesi)" size="sm">Detail jurnal</x-button>
                                     @can('kelolaAbsensi', $sesi)
-                                        <x-button :href="route('attendance.edit', $sesi)" size="sm">Absensi</x-button>
+                                        <x-button :href="route('attendance.edit', $sesi)" variant="secondary" size="sm">Absensi</x-button>
                                         <x-button :href="route('photos.index', $sesi)" variant="secondary" size="sm">Foto</x-button>
                                     @endcan
                                     @if (!$periode->is_locked)
@@ -84,7 +85,7 @@
                     @empty
                         <tr>
                             <td colspan="6" class="px-4 py-10 text-center text-slate-500">
-                                Belum ada pertemuan pada periode ini.
+                                {{ auth()->user()->isPembina() ? 'Belum ada jurnal kegiatan pada periode ini.' : 'Belum ada pertemuan pada periode ini.' }}
                             </td>
                         </tr>
                     @endforelse

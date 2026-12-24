@@ -9,7 +9,7 @@
 
     <x-page-header :title="$ekskul->nama_ekskul" :subtitle="'Kode: ' . $ekskul->kode_ekskul">
         <x-button :href="route('extracurriculars.index')" variant="secondary">Kembali</x-button>
-        <x-button :href="route('sessions.index', $ekskul)" variant="secondary">Pertemuan</x-button>
+        <x-button :href="route('sessions.index', $ekskul)" variant="secondary">{{ auth()->user()->isPembina() ? 'Jurnal Kegiatan' : 'Pertemuan' }}</x-button>
         @can('kelolaNilai', $ekskul)
             <x-button :href="route('grades.edit', $ekskul)" variant="secondary">Nilai</x-button>
         @endcan

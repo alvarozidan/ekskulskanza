@@ -8,10 +8,10 @@
     </x-page-header>
 
     {{-- Form pencarian (GET) --}}
-    <form method="GET" action="{{ route('admin.memberships.create', $ekskul) }}"
+    <form method="GET" action="{{ route('admin.memberships.create', $ekskul) }}" data-live-search
           class="mb-4 flex flex-wrap gap-2 rounded-xl bg-white p-4 ring-1 ring-slate-200">
         <input type="hidden" name="periode" value="{{ $periode->id }}">
-        <input type="text" name="q" value="{{ $kataKunci }}" placeholder="Cari NISN atau nama siswa"
+        <input type="text" name="q" value="{{ $kataKunci }}" placeholder="Cari NISN atau nama siswa" autocomplete="off"
                class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-950 focus:outline-none focus:ring-1 focus:ring-blue-950">
         <x-button type="submit">Cari</x-button>
     </form>
@@ -20,8 +20,8 @@
         <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>
     @enderror
 
-    {{-- Form simpan (POST) --}}
-    <form method="POST" action="{{ route('admin.memberships.store', $ekskul) }}"
+    {{-- Form simpan (POST). id="hasil" = bagian yang diganti saat mengetik --}}
+    <form id="hasil" method="POST" action="{{ route('admin.memberships.store', $ekskul) }}"
           class="overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
         @csrf
         <input type="hidden" name="periode_id" value="{{ $periode->id }}">
@@ -63,7 +63,7 @@
 
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3">
             <p class="text-xs text-slate-500">
-                Centang hanya berlaku untuk halaman ini. Simpan dulu sebelum pindah halaman.
+                Centang hanya berlaku untuk hasil yang tampil. Simpan dulu sebelum pindah halaman atau mencari nama lain.
             </p>
             <x-button type="submit">Tambahkan yang dipilih</x-button>
         </div>

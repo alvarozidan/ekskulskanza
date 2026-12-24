@@ -8,32 +8,39 @@
     </x-page-header>
 
     {{-- Filter --}}
-    <form method="GET" action="{{ route('admin.users.index') }}"
-          class="mb-4 grid gap-3 rounded-xl bg-white p-4 ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-5">
-        <input type="text" name="q" value="{{ $kataKunci }}" placeholder="Cari nama atau username"
-               class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-950 focus:outline-none focus:ring-1 focus:ring-blue-950 lg:col-span-2">
+    <form method="GET" action="{{ route('admin.users.index') }}" data-live-search
+        class="mb-4 grid gap-3 rounded-xl bg-white p-4 ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-5">
+        <div class="relative sm:col-span-2">
+            {{-- Ikon kaca pembesar --}}
+            <svg class="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-royal" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4" />
+            </svg>
+            <input type="search" name="q" value="{{ $kataKunci }}" placeholder="Cari nama atau username"
+                aria-label="Cari pengguna" autocomplete="off"
+                class="w-full rounded-lg border-2 border-slate-300 bg-white py-2 pl-10 pr-3 text-sm placeholder:text-slate-500 focus:border-royal focus:outline-none focus:ring-2 focus:ring-royal/30">
+        </div>
 
-        <select name="role" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+        <select name="role" aria-label="Filter role"
+            class="rounded-lg border-2 border-slate-300 bg-white px-3 py-2 text-sm">
             <option value="">Semua role</option>
             @foreach (\App\Enums\Role::cases() as $r)
                 <option value="{{ $r->value }}" @selected($filterRole === $r->value)>{{ $r->label() }}</option>
             @endforeach
         </select>
 
-        <select name="status" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+        <select name="status" aria-label="Filter status"
+            class="rounded-lg border-2 border-slate-300 bg-white px-3 py-2 text-sm">
             <option value="">Semua status</option>
             @foreach (\App\Enums\StatusAkun::cases() as $s)
                 <option value="{{ $s->value }}" @selected($filterStatus === $s->value)>{{ ucfirst($s->value) }}</option>
             @endforeach
         </select>
 
-        <div class="flex gap-2">
-            <x-button type="submit">Cari</x-button>
-            <x-button :href="route('admin.users.index')" variant="secondary">Reset</x-button>
-        </div>
+        <x-button :href="route('admin.users.index')" variant="secondary">Reset</x-button>
     </form>
 
-    <div class="overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
+    <div id="hasil" class="overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">

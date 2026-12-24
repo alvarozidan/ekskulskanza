@@ -2,9 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Role;
+use App\Enums\StatusKeanggotaan;
 use App\Models\AcademicYear;
+use App\Models\Extracurricular;
 use App\Models\User;
+use App\Models\ExtracurricularMembership;
+use App\Models\Student;
 use App\Services\DashboardService;
+use App\Enums\StatusAkun;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -25,9 +31,57 @@ class DashboardController extends Controller
         return redirect()->route($user->role->dashboardRoute());
     }
 
-    public function admin(Request $request): View
+    /** Admin hanya melihat data ekskul, pembina, dan pengurus. */
+    public function admin(): View
     {
-        return $this->tampilkan($request, 'Dashboard Admin');
+        $periode = AcademicYear::active()->first();
+
+        $ekskulList = Extracurricular::query()
+            ->with(['pembina', 'pengurus'])
+            ->withCount([
+                'memberships as anggota_count' => fn ($q) => $q
+                    ->where('academic_year_id', $periode?->id)
+                    ->where('status_keanggotaan', StatusKeanggotaan::Aktif->value),
+                'ekskulSessions as pertemuan_count' => fn ($q) => $q
+                    ->where('academic_year_id', $periode?->id),
+            ])
+            ->withMax([
+                'ekskulSessions as pertemuan_terakhir' => fn ($q) => $q
+                    ->where('academic_year_id', $periode?->id),
+            ], 'tanggal')
+            ->orderBy('nama_ekskul')
+            ->get();
+
+        $peringatan = [];
+        foreach ($ekskulList as $ekskul) {
+            if (! $ekskul->pembina->isAktif()) {
+                $peringatan[] = [
+                    'ekskul' => $ekskul,
+                    'pesan' => 'akun pembinanya ('.$ekskul->pembina->nama.') nonaktif.',
+                ];
+            }
+
+            if ($ekskul->pengurus->where('status_akun', StatusAkun::Aktif)->isEmpty()) {
+                $peringatan[] = ['ekskul' => $ekskul, 'pesan' => 'belum punya pengurus aktif.'];
+            }
+        }
+
+        return view('dashboard.admin', [
+            'ekskulList' => $ekskulList,
+            'peringatan' => $peringatan,
+            'jumlahSiswa' => Student::aktif()->count(),
+            // distinct: siswa yang ikut 2 ekskul tetap dihitung 1 orang.
+            'siswaIkutEkskul' => ExtracurricularMembership::query()
+                ->where('academic_year_id', $periode?->id)
+                ->where('status_keanggotaan', StatusKeanggotaan::Aktif->value)
+                ->whereHas('student', fn ($q) => $q->aktif())
+                ->distinct()
+                ->count('student_id'),
+            'pembinaList' => User::where('role', Role::Pembina->value)
+                ->with('ekskulDibina')->orderBy('nama')->get(),
+            'pengurusList' => User::where('role', Role::Pengurus->value)
+                ->with('extracurricular')->orderBy('nama')->get(),
+        ]);
     }
 
     public function pembina(Request $request): View
@@ -57,3 +111,4 @@ class DashboardController extends Controller
         ] + $this->service->susun($request->user(), $periode, $bulan));
     }
 }
+
