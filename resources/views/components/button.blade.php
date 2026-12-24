@@ -1,15 +1,15 @@
 @props(['variant' => 'primary', 'size' => 'md', 'href' => null, 'type' => 'button'])
 
 @php
-    $base = 'inline-flex items-center justify-center rounded-lg font-medium transition ';
+    $base = 'inline-flex items-center justify-center whitespace-nowrap rounded-lg font-medium transition-colors ';
     $ukuran = match ($size) {
-        'sm' => 'px-2.5 py-1 text-xs',
-        default => 'px-3.5 py-2 text-sm',
+        'sm' => 'min-h-9 px-3 text-xs lg:min-h-8',
+        default => 'min-h-10 px-4 text-sm',
     };
     $warna = match ($variant) {
-        'primary' => 'bg-blue-950 text-white hover:bg-blue-900',
-        'danger' => 'bg-white text-red-600 ring-1 ring-red-200 hover:bg-red-50',
-        default => 'bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50',
+        'primary' => 'bg-royal text-white hover:bg-royal-dark',
+        'danger' => 'bg-red-600 text-white hover:bg-red-700',
+        default => 'border border-slate-200 bg-white text-tinta hover:bg-permukaan',
     };
     $class = $base.$ukuran.' '.$warna;
 @endphp

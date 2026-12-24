@@ -9,86 +9,97 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-slate-100 text-slate-800 antialiased">
-    <div class="min-h-screen lg:flex">
+<body class="bg-canvas font-sans text-slate-800 antialiased">
+    <div class="min-h-screen lg:flex lg:gap-3 lg:p-3">
+        <div id="sidebar-overlay" class="fixed inset-0 z-30 hidden bg-navy/60 lg:hidden"></div>
 
-        {{-- Lapisan gelap di belakang sidebar (hanya di layar kecil) --}}
-        <div id="sidebar-overlay" class="fixed inset-0 z-30 hidden bg-slate-900/50 lg:hidden"></div>
-
-        {{-- Sidebar --}}
         <aside id="sidebar"
-            class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-blue-950 text-blue-100 transition-transform duration-200 lg:static lg:translate-x-0">
-            <div class="px-5 py-5 text-base font-semibold text-white">{{ config('app.name') }}</div>
+            class="fixed inset-y-0 left-0 z-40 flex w-60 -translate-x-full flex-col overflow-y-auto bg-navy p-3 transition-transform duration-200 lg:sticky lg:top-3 lg:h-[calc(100vh-1.5rem)] lg:shrink-0 lg:translate-x-0 lg:rounded-xl">
+            <div class="flex items-center gap-2 border-b border-white/15 px-2 pb-4 pt-2">
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-gold text-navy">
+                    <x-icon name="ekskul" />
+                </span>
+                <span class="font-bold text-white">{{ config('app.name') }}</span>
+            </div>
 
-            <nav class="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
-                <x-nav-link :href="route('dashboard')" :active="request()->routeIs('*.dashboard')">
+            <nav class="mt-4 space-y-1">
+                <x-nav-link :href="route('dashboard')" :active="request()->routeIs('*.dashboard')" icon="dashboard">
                     Dashboard
                 </x-nav-link>
-
-              <x-nav-link :href="route('extracurriculars.index')"
-                        :active="request()->routeIs('extracurriculars.*')">
-                {{ auth()->user()->isAdmin() ? 'Ekstrakurikuler' : 'Ekstrakurikuler Saya' }}
-                 </x-nav-link>
+                <x-nav-link :href="route('extracurriculars.index')"
+                    :active="request()->routeIs('extracurriculars.*', 'sessions.*', 'attendance.*', 'photos.*', 'grades.*', 'reports.*')"
+                    icon="ekskul">
+                    {{ auth()->user()->isAdmin() ? 'Ekstrakurikuler' : 'Ekskul saya' }}
+                </x-nav-link>
 
                 @if (auth()->user()->isAdmin())
-                    <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-blue-300/70">Master Data
-                    </p>
-                    <x-nav-link :href="route('admin.academic-years.index')" :active="request()->routeIs('admin.academic-years.*')">
-                        Tahun Ajaran
-                    </x-nav-link>
-                    <x-nav-link :href="route('admin.students.index')" :active="request()->routeIs('admin.students.*')">
+                    <x-nav-link :href="route('admin.students.index')" :active="request()->routeIs('admin.students.*')" icon="siswa">
                         Siswa
                     </x-nav-link>
-                    <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
+                    <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')" icon="pengguna">
                         Pengguna
                     </x-nav-link>
+                    <x-nav-link :href="route('admin.academic-years.index')" :active="request()->routeIs('admin.academic-years.*')" icon="kalender">
+                        Tahun ajaran
+                    </x-nav-link>
                 @endif
-                <x-nav-link :href="route('password.edit')" :active="request()->routeIs('password.*')">
-                    Ganti Password
-                </x-nav-link>
             </nav>
+
+            <div class="mt-auto space-y-1 pt-6">
+                <x-nav-link :href="route('password.edit')" :active="request()->routeIs('password.*')" icon="kunci">
+                    Ganti password
+                </x-nav-link>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit"
+                        class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-blue-100 hover:bg-white/10 hover:text-white">
+                        <x-icon name="keluar" /> Keluar
+                    </button>
+                </form>
+            </div>
         </aside>
 
-        <div class="flex min-h-screen min-w-0 flex-1 flex-col">
-            {{-- Topbar --}}
-            <header
-                class="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
-                <div class="flex items-center gap-3">
-                    <button id="sidebar-toggle" type="button" aria-label="Buka menu"
-                        class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden">
-                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
-                    </button>
-                    <div class="text-sm">
-                        <span class="text-slate-500">Periode aktif:</span>
-                        <span class="font-medium text-blue-950">
-                            {{ $periodeAktif?->label() ?? 'Belum ada' }}
-                        </span>
-                    </div>
+        <div class="flex min-w-0 flex-1 flex-col gap-3 p-3 lg:p-0">
+            <header class="flex flex-wrap items-center gap-3 rounded-xl bg-white px-4 py-3">
+                <button id="sidebar-toggle" type="button" aria-label="Buka menu"
+                    class="rounded-lg p-2 text-navy hover:bg-canvas lg:hidden">
+                    <x-icon name="menu" />
+                </button>
+
+                <div class="mr-auto">
+                    {{-- Halaman lain sudah punya judul sendiri di x-page-header. --}}
+                    @if (request()->routeIs('*.dashboard'))
+                        <h1 class="text-lg font-bold text-navy">@yield('title')</h1>
+                    @endif
+                    <div class="text-xs text-slate-500">Periode aktif: {{ $periodeAktif?->label() ?? 'belum ada' }}</div>
                 </div>
 
-                <div class="flex items-center gap-3 text-sm">
+                @if (auth()->user()->isAdmin())
+                    <form method="GET" action="{{ route('admin.students.index') }}" class="order-last w-full md:order-none md:w-72">
+                        <input type="search" name="q" placeholder="Cari nama atau NISN siswa" aria-label="Cari siswa"
+                            class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-royal focus:outline-none focus:ring-1 focus:ring-royal">
+                    </form>
+                @endif
+
+                <div class="flex items-center gap-2">
                     <div class="hidden text-right sm:block">
-                        <div class="font-medium text-slate-800">{{ auth()->user()->nama }}</div>
+                        <div class="text-sm font-semibold">{{ auth()->user()->nama }}</div>
                         <div class="text-xs text-slate-500">{{ auth()->user()->role->label() }}</div>
                     </div>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <x-button type="submit" variant="secondary" size="sm">Keluar</x-button>
-                    </form>
+                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-sm font-bold text-gold">
+                        {{ mb_strtoupper(mb_substr(auth()->user()->nama, 0, 1)) }}
+                    </span>
                 </div>
             </header>
 
-            <main class="flex-1 p-4 lg:p-6">
+            <main class="flex-1">
                 @if (session('success'))
-                    <div
-                        class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                    <div class="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                         {{ session('success') }}
                     </div>
                 @endif
                 @if (session('error'))
-                    <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                    <div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
                         {{ session('error') }}
                     </div>
                 @endif

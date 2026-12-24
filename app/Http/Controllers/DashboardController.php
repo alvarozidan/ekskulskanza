@@ -2,14 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Extracurricular;
+use App\Models\AcademicYear;
 use App\Models\User;
+use App\Services\DashboardService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function __construct(private DashboardService $service)
+    {
+    }
+
     /** /dashboard: arahkan ke dashboard sesuai role. */
     public function index(Request $request): RedirectResponse
     {
@@ -21,47 +27,33 @@ class DashboardController extends Controller
 
     public function admin(Request $request): View
     {
-        return $this->tampilkan($request->user(), 'Dashboard Admin');
+        return $this->tampilkan($request, 'Dashboard Admin');
     }
 
     public function pembina(Request $request): View
     {
-        return $this->tampilkan($request->user(), 'Dashboard Pembina');
+        return $this->tampilkan($request, 'Dashboard Pembina');
     }
 
     public function pengurus(Request $request): View
     {
-        return $this->tampilkan($request->user(), 'Dashboard Pengurus');
+        return $this->tampilkan($request, 'Dashboard Pengurus');
     }
 
-    private function tampilkan(User $user, string $judul): View
+    private function tampilkan(Request $request, string $judul): View
     {
-        $periode = \App\Models\AcademicYear::active()->first();
+        $periode = AcademicYear::active()->first();
 
-        $ekskulSaya = Extracurricular::visibleTo($user)
-            ->withCount([
-                'memberships as anggota_count' => fn($q) => $q
-                    ->where('academic_year_id', $periode?->id)
-                    ->where('status_keanggotaan', 'aktif'),
-                'ekskulSessions as pertemuan_count' => fn($q) => $q
-                    ->where('academic_year_id', $periode?->id),
-            ])
-            ->withMax(
-                ['ekskulSessions as pertemuan_terakhir' => fn($q) => $q->where('academic_year_id', $periode?->id)],
-                'tanggal'
-            )
-            ->orderBy('nama_ekskul')
-            ->get();
+        // Parameter ?bulan=2026-12 untuk kalender. Format salah = pakai bulan ini.
+        $input = (string) $request->query('bulan');
+        $bulan = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $input)
+            ? Carbon::createFromFormat('!Y-m', $input)
+            : now()->startOfMonth();
 
-        $ringkasan = $user->isAdmin()
-            ? [
-                'Siswa aktif' => \App\Models\Student::aktif()->count(),
-                'Ekstrakurikuler' => $ekskulSaya->count(),
-                'Keanggotaan aktif' => $ekskulSaya->sum('anggota_count'),
-                'Pertemuan' => $ekskulSaya->sum('pertemuan_count'),
-            ]
-            : [];
-
-        return view('dashboard.index', compact('judul', 'ekskulSaya', 'ringkasan', 'periode'));
+        return view('dashboard.index', [
+            'judul' => $judul,
+            'periode' => $periode,
+            'bulan' => $bulan,
+        ] + $this->service->susun($request->user(), $periode, $bulan));
     }
 }
