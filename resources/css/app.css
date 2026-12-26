@@ -15,3 +15,25 @@
     --color-blue-950: #142B55;
     --color-blue-900: #2457C5;
 }
+
+/* Semua tombol "Choose File": jelas bisa diklik, tapi bukan tombol utama */
+input[type='file'] {
+    cursor: pointer;
+    color: #64748b;
+}
+
+input[type='file']::file-selector-button {
+    margin-right: 0.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid #94a3b8;
+    border-radius: 0.5rem;
+    background-color: #fff;
+    color: var(--color-navy);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+input[type='file']::file-selector-button:hover {
+    border-color: var(--color-navy);
+    background-color: var(--color-canvas);
+}

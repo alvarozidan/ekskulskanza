@@ -25,7 +25,7 @@ class TemplateSiswaExport implements Export, WithMultipleSheets
 
             public function headings(): array
             {
-                return ['nisn', 'nama_siswa', 'jenis_kelamin', 'kelas', 'kode_ekskul'];
+                return ['nisn', 'nama_siswa', 'jenis_kelamin', 'kelas', 'nama_ekskul'];
             }
 
             public function title(): string
@@ -52,24 +52,24 @@ class TemplateSiswaExport implements Export, WithMultipleSheets
         {
             public function array(): array
             {
-                return Extracurricular::orderBy('kode_ekskul')->get()
-                    ->map(fn ($e) => [$e->kode_ekskul, $e->nama_ekskul])
+                return Extracurricular::orderBy('nama_ekskul')->get()
+                    ->map(fn ($e) => [$e->nama_ekskul])
                     ->all();
             }
 
             public function headings(): array
             {
-                return ['kode_ekskul', 'nama_ekskul'];
+                return ['nama_ekskul'];
             }
 
             public function title(): string
             {
-                return 'Kode Ekskul';
+                return 'Daftar Ekskul';
             }
 
             public function columnWidths(): array
             {
-                return ['A' => 16, 'B' => 32];
+                return ['A' => 32];
             }
         };
 

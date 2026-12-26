@@ -42,6 +42,39 @@
             margin-left: 65%;
             page-break-inside: avoid;
         }
+
+        .judul-dok {
+            margin: 18px 0 8px;
+            font-size: 13px;
+        }
+
+        table.dok {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+            margin-bottom: 14px;
+            page-break-inside: avoid;
+        }
+
+        table.dok th {
+            border: 1px solid #555;
+            background: #e5e7eb;
+            padding: 5px 8px;
+            text-align: left;
+        }
+
+        table.dok td {
+            border: 1px solid #555;
+            height: 180px;
+            padding: 6px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        table.dok img {
+            max-width: 200px;
+            max-height: 170px;
+        }
     </style>
 </head>
 
@@ -77,15 +110,26 @@
         </tbody>
     </table>
 
-    @if (!empty($data['dokumentasi']))
-        <h3>Dokumentasi Kegiatan</h3>
+        @if (!empty($data['dokumentasi']))
+        <h3 class="judul-dok">Dokumentasi Kegiatan</h3>
+
         @foreach ($data['dokumentasi'] as $d)
-            <div style="page-break-inside: avoid; margin-bottom: 10px;">
-                <div><strong>{{ $d['judul'] }}</strong></div>
-                @foreach ($d['foto'] as $src)
-                    <img src="{{ $src }}" style="max-width: 210px; max-height: 180px; margin-right: 6px;">
-                @endforeach
-            </div>
+            @php $foto = array_values($d['foto']); @endphp
+            <table class="dok">
+                <tr>
+                    <th colspan="3">{{ $d['judul'] }}</th>
+                </tr>
+                <tr>
+                    {{-- Selalu 3 kotak, supaya lebarnya seragam --}}
+                    @for ($i = 0; $i < 3; $i++)
+                        <td>
+                            @isset($foto[$i])
+                                <img src="{{ $foto[$i] }}" alt="Foto kegiatan">
+                            @endisset
+                        </td>
+                    @endfor
+                </tr>
+            </table>
         @endforeach
     @endif
 

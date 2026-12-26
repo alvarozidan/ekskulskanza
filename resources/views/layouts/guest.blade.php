@@ -7,7 +7,7 @@
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+<body class="min-h-screen bg-canvas text-slate-800 antialiased">
     <main class="flex min-h-screen items-center justify-center p-4">
         @yield('content')
     </main>

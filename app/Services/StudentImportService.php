@@ -11,6 +11,7 @@ use DomainException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class StudentImportService
 {
@@ -24,7 +25,7 @@ class StudentImportService
     public function analisis(array $rows): array
     {
         $periode = AcademicYear::active()->first();
-        $ekskul = Extracurricular::all()->keyBy(fn ($e) => strtoupper($e->kode_ekskul));
+        $ekskul = Extracurricular::all()->keyBy(fn ($e) => $this->kunciNama($e->nama_ekskul));
         $hasil = $this->gabungkan($rows);
 
         $terdaftar = Student::whereIn('nisn', array_column($hasil, 'nisn'))
@@ -41,7 +42,7 @@ class StudentImportService
 
             $salah = array_filter($daftar, fn ($k) => ! $ekskul->has($k));
             if ($salah !== []) {
-                $h['error'][] = 'Kode ekskul tidak dikenal: '.implode(', ', $salah);
+                $h['error'][] = 'Nama ekskul tidak dikenal: '.implode(', ', $salah);
             }
 
             if ($daftar !== [] && ! $periode) {
@@ -97,7 +98,7 @@ class StudentImportService
     {
         $hasil = $this->analisis($rows); // diperiksa ulang, data bisa sudah berubah
         $periode = AcademicYear::active()->first();
-        $ekskul = Extracurricular::all()->keyBy(fn ($e) => strtoupper($e->kode_ekskul));
+        $ekskul = Extracurricular::all()->keyBy(fn ($e) => $this->kunciNama($e->nama_ekskul));
         $ringkasan = ['baru' => 0, 'diperbarui' => 0, 'keanggotaan' => 0, 'gagal' => 0];
 
         foreach ($hasil as $h) {
@@ -157,8 +158,8 @@ class StudentImportService
                 'jenis_kelamin' => strtoupper(trim((string) ($row['jenis_kelamin'] ?? ''))),
                 'kelas' => strtoupper(trim((string) ($row['kelas'] ?? ''))),
             ];
-            $kode = preg_split('/[,;]/', strtoupper((string) ($row['kode_ekskul'] ?? '')));
-            $kode = array_values(array_unique(array_filter(array_map('trim', $kode))));
+            $kode = preg_split('/[,;]/', (string) ($row['nama_ekskul'] ?? ''));
+            $kode = array_values(array_unique(array_filter(array_map(fn ($n) => $this->kunciNama($n), $kode))));
 
             $error = Validator::make($data, [
                 'nisn' => ['required', 'regex:/^\d{10}$/'],
@@ -198,5 +199,10 @@ class StudentImportService
         }
 
         return array_values($hasil);
+    }
+
+    private function kunciNama(string $nama): string
+    {
+        return Str::upper(Str::squish($nama));
     }
 }

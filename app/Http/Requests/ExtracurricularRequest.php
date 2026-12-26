@@ -39,7 +39,10 @@ class ExtracurricularRequest extends FormRequest
                 'regex:/^[A-Z0-9_-]+$/',
                 Rule::unique('extracurriculars', 'kode_ekskul')->ignore($target?->getKey()),
             ],
-            'nama_ekskul' => ['required', 'string', 'max:255'],
+            'nama_ekskul' => [
+                'required', 'string', 'max:255', 'not_regex:/[,;]/',
+                Rule::unique('extracurriculars', 'nama_ekskul')->ignore($target?->getKey()),
+            ],
             'pembina_id' => [
                 'required', 'integer',
                 // Harus user ber-role pembina yang aktif (atau pembina yang sedang menjabat).

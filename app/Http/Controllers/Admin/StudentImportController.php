@@ -59,7 +59,7 @@ class StudentImportController extends Controller
             return back()->with('error', 'Maksimal 1.000 baris per file.');
         }
 
-        $kurang = array_diff(['nisn', 'nama_siswa', 'jenis_kelamin', 'kelas', 'kode_ekskul'], array_keys(reset($rows)));
+        $kurang = array_diff(['nisn', 'nama_siswa', 'jenis_kelamin', 'kelas', 'nama_ekskul'], array_keys(reset($rows)));
 
         if ($kurang !== []) {
             return back()->with('error', 'Kolom tidak ditemukan: '.implode(', ', $kurang).'. Gunakan template.');
