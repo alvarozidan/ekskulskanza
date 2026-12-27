@@ -80,8 +80,19 @@
 
 <body>
     <div class="kop">
-        <h2>{{ config('app.name') }}</h2>
-        <h3>{{ $judul }}</h3>
+        <table style="width: 100%;">
+            <tr>
+                <td style="width: 75px;">
+                    <img src="data:image/png;base64,{{ base64_encode(file_get_contents(public_path('images/logo-smk.png'))) }}"
+                        style="width: 70px;">
+                </td>
+                <td style="text-align: center;">
+                    <h2>{{ config('app.sekolah') }}</h2>
+                    <h3>{{ $judul }}</h3>
+                </td>
+                <td style="width: 75px;"></td>
+            </tr>
+        </table>
     </div>
 
     <div>Ekstrakurikuler: {{ $ekskul->nama_ekskul }} ({{ $ekskul->kode_ekskul }})</div>
@@ -110,7 +121,7 @@
         </tbody>
     </table>
 
-        @if (!empty($data['dokumentasi']))
+    @if (!empty($data['dokumentasi']))
         <h3 class="judul-dok">Dokumentasi Kegiatan</h3>
 
         @foreach ($data['dokumentasi'] as $d)
