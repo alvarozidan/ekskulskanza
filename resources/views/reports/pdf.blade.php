@@ -106,19 +106,29 @@
                 @endforeach
             </tr>
         </thead>
+
         <tbody>
             @forelse ($data['baris'] as $baris)
                 <tr>
-                    @foreach ($baris as $isi)
-                        <td>{{ $isi }}</td>
+                    @foreach ($baris as $index => $isi)
+                        <td>
+                            @if (($data['kolom'][$index] ?? '') === 'Kehadiran' && is_numeric($isi))
+                                {{ number_format($isi * 100, 2, ',', '.') }}%
+                            @else
+                                {{ $isi ?? '-' }}
+                            @endif
+                        </td>
                     @endforeach
                 </tr>
             @empty
                 <tr>
-                    <td colspan="{{ count($data['kolom']) }}">Belum ada data.</td>
+                    <td colspan="{{ count($data['kolom']) }}">
+                        Belum ada data.
+                    </td>
                 </tr>
             @endforelse
         </tbody>
+
     </table>
 
     @if (!empty($data['dokumentasi']))
