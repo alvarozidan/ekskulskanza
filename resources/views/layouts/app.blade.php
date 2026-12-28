@@ -13,7 +13,7 @@
 <body class="bg-canvas font-sans text-slate-800 antialiased">
     <div @class([
         'min-h-screen lg:flex lg:gap-3 lg:p-3',
-        'pb-20 lg:pb-3' => !auth()->user()->isAdmin(),
+        'pb-28 lg:pb-3' => !auth()->user()->isAdmin(),
     ])>
         <div id="sidebar-overlay" class="fixed inset-0 z-30 hidden bg-navy/60 lg:hidden"></div>
 
@@ -133,51 +133,7 @@
     </div>
 
     @unless (auth()->user()->isAdmin())
-        @php
-            $item = 'flex flex-1 flex-col items-center gap-1 py-2 text-xs';
-            $diDashboard = request()->routeIs('*.dashboard');
-            $diAkun = request()->routeIs('password.*');
-            $diEkskul = !$diDashboard && !$diAkun;
-        @endphp
-
-        <nav aria-label="Menu utama"
-            class="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200 bg-white lg:hidden">
-            <a href="{{ route('dashboard') }}" @class([
-                $item,
-                'font-semibold text-royal' => $diDashboard,
-                'text-slate-500' => !$diDashboard,
-            ])>
-                <x-icon name="dashboard" /> Dashboard
-            </a>
-            <a href="{{ route('extracurriculars.index') }}" @class([
-                $item,
-                'font-semibold text-royal' => $diEkskul,
-                'text-slate-500' => !$diEkskul,
-            ])>
-                <x-icon name="ekskul" /> Ekskul
-            </a>
-            <button type="button" popovertarget="menu-akun" @class([
-                $item,
-                'font-semibold text-royal' => $diAkun,
-                'text-slate-500' => !$diAkun,
-            ])>
-                <x-icon name="siswa" /> Akun
-            </button>
-        </nav>
-
-        <div id="menu-akun" popover
-            class="inset-auto bottom-20 right-3 m-0 w-52 rounded-xl border border-slate-200 bg-white p-2 text-sm shadow-xl">
-            <a href="{{ route('password.edit') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-canvas">
-                <x-icon name="kunci" /> Ganti password
-            </a>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit"
-                    class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-red-600 hover:bg-red-50">
-                    <x-icon name="keluar" /> Keluar
-                </button>
-            </form>
-        </div>
+        <x-bottom-nav />
     @endunless
 </body>
 
